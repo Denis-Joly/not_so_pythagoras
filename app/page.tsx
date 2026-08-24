@@ -440,6 +440,335 @@ function SurfaceCanvas({
   );
 }
 
+function CurvatureChart({
+  a,
+  b,
+  curvature,
+  onCurvatureChange,
+}: {
+  a: number;
+  b: number;
+  curvature: number;
+  onCurvatureChange: (value: number) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const flatC = Math.hypot(a, b);
+  const currentC = curvedHypotenuse(a, b, curvature);
+  const difference = currentC - flatC;
+  const differencePercent = (difference / flatC) * 100;
+  const displayedDifference = Math.abs(difference) < 0.0005 ? 0 : difference;
+
+  const samples = useMemo(
+    () =>
+      Array.from({ length: 181 }, (_, index) => {
+        const k =
+          -CURVATURE_LIMIT +
+          (index / 180) * CURVATURE_LIMIT * 2;
+        return { k, c: curvedHypotenuse(a, b, k) };
+      }),
+    [a, b],
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, width, height);
+
+      const left = width < 560 ? 46 : 62;
+      const right = 22;
+      const top = 34;
+      const bottom = 52;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      const values = samples.map((sample) => sample.c);
+      const rawMin = Math.min(flatC, ...values);
+      const rawMax = Math.max(flatC, ...values);
+      const rawSpan = Math.max(rawMax - rawMin, 0.02);
+      const yMin = rawMin - rawSpan * 0.24;
+      const yMax = rawMax + rawSpan * 0.24;
+
+      const xFor = (k: number) =>
+        left +
+        ((k + CURVATURE_LIMIT) / (CURVATURE_LIMIT * 2)) * plotWidth;
+      const yFor = (distance: number) =>
+        top + ((yMax - distance) / (yMax - yMin)) * plotHeight;
+
+      context.fillStyle = '#f7f4ec';
+      context.fillRect(left, top, plotWidth, plotHeight);
+      context.font =
+        '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      context.textBaseline = 'middle';
+      context.lineWidth = 1;
+
+      for (let index = 0; index <= 4; index += 1) {
+        const distance = yMin + (index / 4) * (yMax - yMin);
+        const y = yFor(distance);
+        context.beginPath();
+        context.moveTo(left, y);
+        context.lineTo(left + plotWidth, y);
+        context.strokeStyle = 'rgba(23, 55, 63, .12)';
+        context.setLineDash(index === 0 || index === 4 ? [] : [2, 4]);
+        context.stroke();
+        context.setLineDash([]);
+        context.fillStyle = '#687975';
+        context.textAlign = 'right';
+        context.fillText(distance.toFixed(3), left - 9, y);
+      }
+
+      [-CURVATURE_LIMIT, 0, CURVATURE_LIMIT].forEach((k) => {
+        const x = xFor(k);
+        context.beginPath();
+        context.moveTo(x, top);
+        context.lineTo(x, top + plotHeight);
+        context.strokeStyle =
+          k === 0 ? 'rgba(23, 55, 63, .35)' : 'rgba(23, 55, 63, .12)';
+        context.setLineDash(k === 0 ? [4, 5] : []);
+        context.stroke();
+        context.setLineDash([]);
+        context.fillStyle = '#687975';
+        context.textAlign = k < 0 ? 'left' : k > 0 ? 'right' : 'center';
+        const label = k === 0 ? '0' : `${k > 0 ? '+' : '−'}${Math.abs(k).toFixed(2)}`;
+        context.fillText(label, x, top + plotHeight + 20);
+      });
+
+      const gapFill = context.createLinearGradient(
+        left,
+        0,
+        left + plotWidth,
+        0,
+      );
+      gapFill.addColorStop(0, 'rgba(46, 97, 113, .25)');
+      gapFill.addColorStop(.48, 'rgba(46, 97, 113, .04)');
+      gapFill.addColorStop(.52, 'rgba(212, 95, 51, .04)');
+      gapFill.addColorStop(1, 'rgba(212, 95, 51, .25)');
+      context.beginPath();
+      samples.forEach((sample, index) => {
+        const x = xFor(sample.k);
+        const y = yFor(sample.c);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.lineTo(xFor(CURVATURE_LIMIT), yFor(flatC));
+      context.lineTo(xFor(-CURVATURE_LIMIT), yFor(flatC));
+      context.closePath();
+      context.fillStyle = gapFill;
+      context.fill();
+
+      context.beginPath();
+      context.moveTo(left, yFor(flatC));
+      context.lineTo(left + plotWidth, yFor(flatC));
+      context.strokeStyle = '#2e6171';
+      context.lineWidth = 2;
+      context.setLineDash([8, 6]);
+      context.stroke();
+      context.setLineDash([]);
+
+      const curveStroke = context.createLinearGradient(
+        left,
+        0,
+        left + plotWidth,
+        0,
+      );
+      curveStroke.addColorStop(0, '#2e6171');
+      curveStroke.addColorStop(.5, '#17373f');
+      curveStroke.addColorStop(1, '#d45f33');
+      context.beginPath();
+      samples.forEach((sample, index) => {
+        const x = xFor(sample.k);
+        const y = yFor(sample.c);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.strokeStyle = curveStroke;
+      context.lineWidth = 3.5;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.stroke();
+
+      const currentX = xFor(curvature);
+      const currentY = yFor(currentC);
+      const flatY = yFor(flatC);
+      context.beginPath();
+      context.moveTo(currentX, top);
+      context.lineTo(currentX, top + plotHeight);
+      context.strokeStyle = 'rgba(23, 55, 63, .6)';
+      context.lineWidth = 1.2;
+      context.setLineDash([3, 5]);
+      context.stroke();
+      context.setLineDash([]);
+
+      context.beginPath();
+      context.moveTo(currentX, currentY);
+      context.lineTo(currentX, flatY);
+      context.strokeStyle = '#d45f33';
+      context.lineWidth = 3;
+      context.stroke();
+
+      context.beginPath();
+      context.arc(currentX, flatY, 5, 0, Math.PI * 2);
+      context.fillStyle = '#f7f4ec';
+      context.fill();
+      context.strokeStyle = '#2e6171';
+      context.lineWidth = 2.5;
+      context.stroke();
+
+      context.beginPath();
+      context.arc(currentX, currentY, 6, 0, Math.PI * 2);
+      context.fillStyle = '#d45f33';
+      context.fill();
+      context.strokeStyle = '#f7f4ec';
+      context.lineWidth = 2.5;
+      context.stroke();
+
+      const labelText = `K ${curvature >= 0 ? '+' : '−'}${Math.abs(curvature).toFixed(2)}  ·  c ${currentC.toFixed(3)}`;
+      context.font =
+        '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      const labelWidth = context.measureText(labelText).width + 18;
+      const labelX = clamp(
+        currentX - labelWidth / 2,
+        left + 5,
+        left + plotWidth - labelWidth - 5,
+      );
+      const labelY = Math.max(top + 7, currentY - 37);
+      context.fillStyle = '#17373f';
+      context.beginPath();
+      context.roundRect(labelX, labelY, labelWidth, 26, 4);
+      context.fill();
+      context.fillStyle = '#f9f6ed';
+      context.textAlign = 'left';
+      context.fillText(labelText, labelX + 9, labelY + 13.5);
+
+      context.fillStyle = '#52666a';
+      context.font =
+        '700 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      context.textAlign = 'left';
+      context.fillText('SURFACE DISTANCE c', left, 13);
+      context.textAlign = 'center';
+      context.fillText(
+        'GAUSSIAN CURVATURE K (SURFACE-UNIT⁻²)',
+        left + plotWidth / 2,
+        height - 9,
+      );
+    };
+
+    draw();
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+      window.cancelAnimationFrame(resizeFrame);
+      resizeFrame = window.requestAnimationFrame(draw);
+    });
+    observer.observe(canvas.parentElement ?? canvas);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(resizeFrame);
+    };
+  }, [curvature, currentC, flatC, samples]);
+
+  const gapMessage =
+    difference > 0.0005
+      ? 'Pythagoras underestimates the route.'
+      : difference < -0.0005
+        ? 'Pythagoras overestimates the route.'
+        : 'Pythagoras lands exactly on the route.';
+  const gapClass =
+    difference > 0.0005
+      ? 'gap-negative'
+      : difference < -0.0005
+        ? 'gap-positive'
+        : 'gap-flat';
+
+  return (
+    <section
+      className={`curvature-chart-card ${gapClass}`}
+      aria-labelledby="curvature-chart-title"
+    >
+      <header className="chart-header">
+        <div>
+          <p className="chart-kicker">Shortest path as a function of K</p>
+          <h3 id="curvature-chart-title">Watch the flat prediction miss.</h3>
+        </div>
+        <div className="chart-legend" aria-label="Chart legend">
+          <span><i className="chart-legend-curve" /> true geodesic c(K)</span>
+          <span><i className="chart-legend-flat" /> Pythagorean prediction</span>
+          <span><i className="chart-legend-gap" /> signed gap c(K) − flat</span>
+        </div>
+      </header>
+
+      <div className="chart-layout">
+        <figure className="chart-figure">
+          <div className="chart-canvas-wrap">
+            <canvas ref={canvasRef} className="curvature-chart-canvas" aria-hidden="true" />
+            <input
+              className="chart-scrubber"
+              type="range"
+              min={-CURVATURE_LIMIT}
+              max={CURVATURE_LIMIT}
+              step="0.01"
+              value={curvature}
+              aria-label="Explore the shortest-path chart by Gaussian curvature"
+              onChange={(event) =>
+                onCurvatureChange(Number(event.target.value))
+              }
+            />
+          </div>
+          <figcaption>
+            Drag across the graph—or use the curvature control above—to move
+            through K. The perpendicular geodesic legs a and b stay fixed;
+            adjusting either one redraws the entire curve.
+          </figcaption>
+        </figure>
+
+        <aside className="chart-reading" aria-label="Current chart reading">
+          <p className="chart-reading-kicker">At K = {curvature.toFixed(2)}</p>
+          <strong className="chart-current-distance">c = {currentC.toFixed(3)}</strong>
+          <p className="chart-gap-message">{gapMessage}</p>
+
+          <dl>
+            <div>
+              <dt>True surface route</dt>
+              <dd>{currentC.toFixed(3)}</dd>
+            </div>
+            <div>
+              <dt>Flat prediction</dt>
+              <dd>{flatC.toFixed(3)}</dd>
+            </div>
+            <div className="chart-difference-row">
+              <dt>Difference Δc</dt>
+              <dd>{displayedDifference > 0 ? '+' : ''}{displayedDifference.toFixed(3)}</dd>
+            </div>
+          </dl>
+
+          <div className="chart-percent-gap">
+            <span>Difference from flat prediction</span>
+            <strong>{formatSigned(differencePercent)}</strong>
+          </div>
+          <p className="chart-reading-note">
+            c is the shortest path constrained to the surface—not a chord through
+            the surrounding 3D space.
+          </p>
+        </aside>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        At curvature {curvature.toFixed(2)}, the true shortest route is{' '}
+        {currentC.toFixed(3)} versus the Pythagorean prediction {flatC.toFixed(3)},
+        a difference of {displayedDifference.toFixed(3)} surface units.
+      </p>
+    </section>
+  );
+}
+
 function formatSigned(value: number, digits = 2) {
   const rounded = Math.abs(value) < 0.005 ? 0 : value;
   return `${rounded > 0 ? '+' : ''}${rounded.toFixed(digits)}%`;
@@ -698,6 +1027,12 @@ export default function Home() {
             </details>
           </div>
         </div>
+        <CurvatureChart
+          a={a}
+          b={b}
+          curvature={curvature}
+          onCurvatureChange={updateCurvature}
+        />
         <p className="experiment-caption">
           <span aria-hidden="true">↳</span>
           There is no sudden breaking point. Any nonzero curvature changes a

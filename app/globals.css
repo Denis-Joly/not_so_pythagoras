@@ -539,6 +539,229 @@ input[type='range']::-moz-range-thumb {
 .leg-control-grid output { font-family: var(--mono); }
 .leg-control-grid input { height: 24px; margin-top: 5px; }
 
+.curvature-chart-card {
+  margin-top: 28px;
+  overflow: hidden;
+  background: var(--paper-bright);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+.chart-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 42px;
+  padding: 29px 30px 27px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-kicker,
+.chart-reading-kicker {
+  margin: 0 0 9px;
+  color: var(--orange);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.chart-header h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px,3.2vw,46px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 11px 20px;
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 24px;
+  height: 0;
+  border-top: 3px solid var(--orange);
+}
+
+.chart-legend .chart-legend-curve {
+  border-image: linear-gradient(90deg,var(--blue),var(--orange)) 1;
+}
+
+.chart-legend .chart-legend-flat {
+  border-color: var(--blue);
+  border-top-width: 2px;
+  border-top-style: dashed;
+}
+
+.chart-legend .chart-legend-gap {
+  width: 24px;
+  height: 8px;
+  background: linear-gradient(90deg,rgba(46,97,113,.25),rgba(212,95,51,.25));
+  border: 1px solid rgba(23,55,63,.14);
+}
+
+.chart-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 292px;
+}
+
+.chart-figure {
+  min-width: 0;
+  margin: 0;
+  padding: 25px 26px 21px;
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  background: #f7f4ec;
+  border: 1px solid rgba(23,55,63,.14);
+  transition: outline-color .15s ease;
+}
+
+.chart-canvas-wrap:focus-within {
+  outline: 3px solid rgba(212,95,51,.4);
+  outline-offset: 3px;
+}
+
+.curvature-chart-canvas {
+  width: 100%;
+  height: 380px;
+  display: block;
+}
+
+.chart-scrubber {
+  position: absolute;
+  z-index: 2;
+  top: 34px;
+  right: 22px;
+  bottom: 52px;
+  left: 62px;
+  width: auto !important;
+  height: auto !important;
+  opacity: .001;
+  cursor: col-resize;
+}
+
+.chart-figure figcaption {
+  margin: 14px 4px 0;
+  color: #8e9a96;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.chart-reading {
+  padding: 31px 28px 27px;
+  background: #ece9df;
+  border-left: 1px solid var(--line);
+}
+
+.chart-current-distance {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--orange);
+  font-family: var(--mono);
+  font-size: clamp(28px,2.6vw,38px);
+  font-weight: 550;
+  letter-spacing: -.04em;
+}
+
+.gap-negative .chart-current-distance,
+.gap-negative .chart-difference-row dd {
+  color: var(--blue-dark);
+}
+
+.gap-flat .chart-current-distance,
+.gap-flat .chart-difference-row dd {
+  color: #657355;
+}
+
+.chart-gap-message {
+  min-height: 36px;
+  margin: 0 0 25px;
+  color: var(--ink-soft);
+  font-family: var(--display);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.chart-reading dl {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.chart-reading dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-reading dt {
+  color: #687975;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.chart-reading dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chart-difference-row dd { color: var(--orange); }
+
+.chart-percent-gap {
+  margin-top: 20px;
+  padding: 15px 16px;
+  background: var(--ink);
+  color: var(--paper-bright);
+}
+
+.chart-percent-gap span {
+  display: block;
+  margin-bottom: 6px;
+  color: #b9c6c3;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.chart-percent-gap strong {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 550;
+}
+
+.chart-reading-note {
+  margin: 18px 0 0;
+  color: #7a8884;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
 .experiment-caption {
   max-width: 760px;
   margin: 24px 0 0 auto;
@@ -752,6 +975,14 @@ footer > a:last-child {
   .visual-panel { border-right: 0; border-bottom: 1px solid var(--line); }
   .surface-canvas { min-height: 460px; }
   .control-panel { min-height: 610px; }
+  .chart-header { align-items: flex-start; flex-direction: column; gap: 22px; }
+  .chart-legend { justify-content: flex-start; }
+  .chart-layout { grid-template-columns: 1fr; }
+  .chart-reading { border-top: 1px solid var(--line); border-left: 0; }
+  .chart-reading dl { display: grid; grid-template-columns: repeat(3,1fr); }
+  .chart-reading dl > div { display: block; padding: 14px 12px; border-right: 1px solid var(--line); }
+  .chart-reading dl > div:last-child { border-right: 0; }
+  .chart-reading dd { margin-top: 7px; }
   .why-section, .math-section { width: calc(100% - 72px); gap: 50px; padding: 100px 0; }
   .math-section { width: 100%; padding-right: 36px; padding-left: 36px; }
   .curvature-cards { width: calc(100% - 48px); grid-template-columns: 1fr; }
@@ -781,6 +1012,17 @@ footer > a:last-child {
   .control-panel { min-height: 620px; padding: 25px 18px 20px; }
   .preset-row button { min-height: 56px; }
   .metric-grid strong { font-size: 19px; }
+  .curvature-chart-card { margin-top: 20px; }
+  .chart-header { padding: 24px 20px 22px; }
+  .chart-header h3 { font-size: 34px; }
+  .chart-legend { gap: 10px 15px; }
+  .chart-figure { padding: 18px 9px 17px; }
+  .curvature-chart-canvas { height: 310px; }
+  .chart-scrubber { left: 46px; }
+  .chart-reading { padding: 25px 20px 23px; }
+  .chart-reading dl { grid-template-columns: 1fr; }
+  .chart-reading dl > div { display: flex; padding: 12px 0; border-right: 0; }
+  .chart-reading dd { margin-top: 0; }
   .experiment-caption { margin: 20px 8px 0; }
   .why-section, .math-section { width: calc(100% - 36px); padding: 80px 0; }
   .math-section { width: 100%; padding-right: 18px; padding-left: 18px; }
