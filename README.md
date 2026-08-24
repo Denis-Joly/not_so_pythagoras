@@ -7,6 +7,18 @@ An interactive constant-curvature geometry lab by
 
 ![Not So Pythagoras: right triangles in negatively curved, Euclidean, and positively curved geometries](public/og.png)
 
+## The question that started it
+
+I encountered this as a deceptively simple brain teaser: if two shortest-path
+legs meet at 90°, must the route joining their endpoints obey Pythagoras? The
+interesting part is the assumption the question leaves unstated. A Euclidean
+triangle in 3D remains planar; the theorem changes only when distance is
+measured intrinsically in a geometry with nonzero curvature.
+
+The site turns that hidden assumption into a control. Visitors make a
+prediction, hold two leg lengths and the right angle fixed, then change only
+the curvature and watch the minimizing route respond.
+
 ## What it demonstrates
 
 The familiar relation `a² + b² = c²` is exact in Euclidean geometry. This

@@ -4,7 +4,7 @@ import './globals.css';
 const canonicalUrl = 'https://denis-joly.github.io/not_so_pythagoras/';
 const title = 'Not So Pythagoras — Curved-space geometry lab';
 const description =
-  'Explore right geodesic triangles in 2D geometries of constant Gaussian curvature, and compare their shortest paths with the Euclidean Pythagorean prediction.';
+  'A geometric brain teaser made testable: explore right geodesic triangles in constant-curvature geometries and compare their shortest paths with the Euclidean Pythagorean prediction.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(canonicalUrl),

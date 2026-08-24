@@ -699,10 +699,40 @@ function formatSigned(value: number, digits = 2) {
   return `${rounded > 0 ? '+' : ''}${rounded.toFixed(digits)}%`;
 }
 
+type Prediction = 'pythagoras' | 'shorter' | 'longer' | 'unknown';
+
+const predictionOptions: Array<{
+  id: Prediction;
+  label: string;
+  response: string;
+}> = [
+  {
+    id: 'pythagoras',
+    label: 'Exactly √(a² + b²)',
+    response: 'That would be exact in Euclidean geometry. Test when it holds.',
+  },
+  {
+    id: 'shorter',
+    label: 'Shorter than √(a² + b²)',
+    response: 'This can occur in the lab. One missing detail decides it.',
+  },
+  {
+    id: 'longer',
+    label: 'Longer than √(a² + b²)',
+    response: 'This can occur in the lab. One missing detail decides it.',
+  },
+  {
+    id: 'unknown',
+    label: 'Not enough information',
+    response: 'That is the complete answer so far. Use the experiment to identify what is missing.',
+  },
+];
+
 export default function Home() {
-  const [curvature, setCurvature] = useState(0.42);
-  const [a, setA] = useState(1.08);
-  const [b, setB] = useState(0.92);
+  const [curvature, setCurvature] = useState(0);
+  const [a, setA] = useState(1);
+  const [b, setB] = useState(1);
+  const [prediction, setPrediction] = useState<Prediction | null>(null);
 
   const measurements = useMemo(() => {
     const c = curvedHypotenuse(a, b, curvature);
@@ -761,9 +791,9 @@ export default function Home() {
           <span>Not So Pythagoras</span>
         </a>
         <nav aria-label="Main navigation">
+          <a href="#puzzle">The puzzle</a>
           <a href="#experiment">Experiment</a>
-          <a href="#why">Why it happens</a>
-          <a href="#methods">Methods &amp; sources</a>
+          <a href="#why">The reveal</a>
           <a className="nav-cta" href="#the-math">
             Show the math <span aria-hidden="true">↘</span>
           </a>
@@ -773,17 +803,20 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow">
-            <span>Geometry lab</span>
-            <span>Experiment 01</span>
+            <span>Interactive essay</span>
+            <span>Curved geometry</span>
           </p>
           <h1>
-            When <em>a² + b²</em>
+            A right angle.
             <br />
-            does not equal <em>c².</em>
+            A familiar theorem.
+            <br />
+            <em>One hidden assumption.</em>
           </h1>
           <p className="hero-intro">
-            The familiar formula is Euclidean. Change the intrinsic geometry,
-            measure along it, and a right triangle follows a different cosine law.
+            I encountered this as a deceptively simple brain teaser: if two
+            shortest-path legs meet at 90°, must the route joining their endpoints
+            obey Pythagoras? It looked like a one-line calculation. It was not.
           </p>
         </div>
         <aside className="definition-card" aria-label="Key definition">
@@ -795,6 +828,52 @@ export default function Home() {
             endpoints.
           </p>
         </aside>
+      </section>
+
+      <section className="puzzle-section" id="puzzle" aria-labelledby="puzzle-title">
+        <div className="puzzle-copy">
+          <p className="section-kicker">The question that started it</p>
+          <h2 id="puzzle-title">Make a prediction.</h2>
+          <p>
+            Two geodesic legs of lengths <i>a</i> and <i>b</i> meet at an intrinsic
+            90° angle, measured between their tangent directions at the vertex.
+            Compared with the flat prediction √(a² + b²), what can you conclude
+            about the shortest surface route <i>c</i> joining their free endpoints?
+          </p>
+        </div>
+        <div className="prediction-card">
+          <p className="prediction-prompt" id="prediction-prompt">Choose before moving the curvature slider.</p>
+          <div className="prediction-options" role="radiogroup" aria-labelledby="prediction-prompt">
+            {predictionOptions.map((option) => (
+              <label
+                key={option.id}
+                className={prediction === option.id ? 'selected' : ''}
+              >
+                <input
+                  type="radio"
+                  name="geometry-prediction"
+                  value={option.id}
+                  checked={prediction === option.id}
+                  onChange={() => setPrediction(option.id)}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+          <div className="prediction-response" role="status" aria-live="polite" aria-atomic="true">
+            {prediction ? (
+              <>
+                <strong>{prediction === 'unknown' ? 'Complete answer—for now.' : 'A hypothesis to test.'}</strong>
+                <span>{predictionOptions.find((option) => option.id === prediction)?.response}</span>
+              </>
+            ) : (
+              <span>Commit to an answer, then change the missing assumption.</span>
+            )}
+          </div>
+          <a href="#experiment">
+            Test your prediction <span aria-hidden="true">↓</span>
+          </a>
+        </div>
       </section>
 
       <section className="experiment-shell" id="experiment" aria-labelledby="experiment-title" tabIndex={-1}>
@@ -815,6 +894,48 @@ export default function Home() {
               varies from point to point cannot be described by one value of <i>K</i>.
             </p>
           </div>
+        </div>
+
+        <div className="guided-experiment" aria-labelledby="guided-title">
+          <div>
+            <p className="guided-kicker">A 20-second experiment</p>
+            <h3 id="guided-title">Keep everything fixed except the geometry.</h3>
+            <p>
+              Each step sets <i>a = b = 1</i> and keeps the included angle at 90°.
+              Only <i>K</i> changes.
+            </p>
+          </div>
+          <ol className="guided-steps">
+            {[
+              { label: 'Start flat', detail: 'Pythagoras agrees', curvature: 0 },
+              { label: 'Choose spherical', detail: 'The route shortens', curvature: 0.5 },
+              { label: 'Choose hyperbolic', detail: 'The route lengthens', curvature: -0.5 },
+            ].map((step, index) => {
+              const isActive =
+                Math.abs(a - 1) < 0.001 &&
+                Math.abs(b - 1) < 0.001 &&
+                Math.abs(curvature - step.curvature) < 0.001;
+              return (
+                <li key={step.label}>
+                  <button
+                    type="button"
+                    className={isActive ? 'active' : ''}
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setA(1);
+                      setB(1);
+                      updateCurvature(step.curvature);
+                    }}
+                  >
+                    <span>{index + 1}</span>
+                    <strong>{step.label}</strong>
+                    <small>K = {step.curvature > 0 ? '+' : ''}{step.curvature.toFixed(2)} · c = {curvedHypotenuse(1, 1, step.curvature).toFixed(3)}</small>
+                    <em>{step.detail}</em>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
         </div>
 
         <div className={`simulator-card mode-${mode}`}>
@@ -985,12 +1106,15 @@ export default function Home() {
 
       <section className="why-section" id="why" aria-labelledby="why-title">
         <div className="why-lead">
-          <p className="section-kicker">The quiet assumption</p>
-          <h2 id="why-title">It is not 3D. It is curvature.</h2>
+          <p className="section-kicker">The reveal</p>
+          <h2 id="why-title">3D is not the deciding factor. Intrinsic curvature is.</h2>
           <p>
             A triangle floating in ordinary three-dimensional space still lies
             in a flat plane, so Pythagoras survives. The rule changes only when
             travel is constrained to a surface with nonzero intrinsic curvature.
+          </p>
+          <p className="payoff-line">
+            Pythagoras did not fail—we changed the geometry in which it applies.
           </p>
         </div>
         <div className="insight-note">
@@ -1030,6 +1154,41 @@ export default function Home() {
         </article>
       </section>
 
+      <section className="globe-section" aria-labelledby="globe-title">
+        <div className="globe-copy">
+          <p className="section-kicker">One triangle to remember</p>
+          <h2 id="globe-title">Three right angles on one ideal globe.</h2>
+          <p>
+            Begin at the North Pole. Follow a meridian to the equator, travel a
+            quarter-turn along the equator, then return to the pole on a second
+            meridian. Every edge is a quarter of a great circle, and every corner
+            is 90°.
+          </p>
+          <p>
+            For an ideal sphere of radius <i>R</i>, <i>a = b = c = πR / 2</i>.
+            Euclidean Pythagoras would instead require <i>c = √2a</i>. That is not
+            a contradiction; surface distance on the sphere follows spherical
+            geometry.
+          </p>
+        </div>
+        <figure className="globe-figure">
+          <div className="globe-diagram" aria-hidden="true">
+            <i className="globe-equator" />
+            <i className="globe-meridian globe-meridian-a" />
+            <i className="globe-meridian globe-meridian-b" />
+            <span className="globe-node globe-north">N</span>
+            <span className="globe-node globe-a">A</span>
+            <span className="globe-node globe-b">B</span>
+          </div>
+          <figcaption>
+            <span>Three intrinsic right angles</span>
+            <strong>90° + 90° + 90° = 270°</strong>
+            <code>a = b = c = πR / 2</code>
+            <small>Schematic ideal sphere · distances measured along the surface</small>
+          </figcaption>
+        </figure>
+      </section>
+
       <section className="math-section" id="the-math" aria-labelledby="math-title">
         <div>
           <p className="section-kicker">Under the surface</p>
@@ -1055,6 +1214,30 @@ export default function Home() {
             <span>K &lt; 0 · hyperbolic</span>
             <code>cosh(c/R) = cosh(a/R) cosh(b/R)</code>
           </div>
+        </div>
+      </section>
+
+      <section className="author-section" id="why-built" aria-labelledby="author-title">
+        <div>
+          <p className="section-kicker">Why I built this</p>
+          <h2 id="author-title">Make the hidden assumption movable.</h2>
+        </div>
+        <div className="author-copy">
+          <p>
+            I wanted to turn a slippery verbal puzzle into something measurable.
+            For each curvature comparison, I hold two intrinsic leg lengths and
+            the right angle fixed, make curvature the independent variable, and
+            leave the Euclidean answer visible as a control.
+          </p>
+          <p>
+            This is deliberately not a simulator for every possible curved
+            surface. It is a focused experiment in the three constant-curvature
+            model geometries, built to expose one geometric condition at a time.
+          </p>
+          <blockquote>
+            Pythagoras is exact; Euclidean geometry is the hidden assumption.
+          </blockquote>
+          <a className="author-methods-link" href="#methods">Read the assumptions and sources <span aria-hidden="true">↓</span></a>
         </div>
       </section>
 
@@ -1111,8 +1294,9 @@ export default function Home() {
           <span>Not So Pythagoras</span>
         </a>
         <p>
-          An interactive constant-curvature geometry experiment by{' '}
+          Concept and direction by{' '}
           <a href="https://github.com/Denis-Joly" target="_blank" rel="noreferrer">Denis Joly</a>.
+          {' '}Developed with assistance from OpenAI Codex.
           <small>
             Source available under the{' '}
             <a href="https://github.com/Denis-Joly/not_so_pythagoras/blob/main/LICENSE" target="_blank" rel="noreferrer">
