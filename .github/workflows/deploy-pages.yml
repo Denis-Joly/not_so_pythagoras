@@ -33,6 +33,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Verify geometry
+        run: npm test
+
+      - name: Lint source
+        run: npm run lint
+
       - name: Build static site
         run: npm run build:pages
         env:

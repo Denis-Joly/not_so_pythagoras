@@ -44,9 +44,26 @@ button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
 input:focus-visible {
-  outline: 3px solid rgba(212,95,51,.4);
-  outline-offset: 3px;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #9b3f20;
 }
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  padding: 11px 15px;
+  color: #fff;
+  background: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus { transform: translateY(0); }
 
 .sr-only {
   position: absolute;
@@ -225,11 +242,14 @@ input:focus-visible {
   margin-bottom: 34px;
 }
 
-.section-kicker { margin-bottom: 16px; color: var(--orange); }
+.section-kicker { margin-bottom: 16px; color: #9b3f20; font-size: 11px; }
+.experiment-shell .section-kicker,
+.math-section .section-kicker { color: #f0aa8c; }
 
 .experiment-heading h2,
 .why-lead h2,
-.math-section h2 {
+.math-section h2,
+.methods-section h2 {
   margin: 0;
   font-family: var(--display);
   font-size: clamp(44px,5vw,70px);
@@ -238,12 +258,24 @@ input:focus-visible {
   letter-spacing: -.04em;
 }
 
-.experiment-heading > p {
+.experiment-context > p:first-child {
   margin: 0 0 4px;
   color: #bdc9c7;
   font-size: 14px;
   line-height: 1.65;
 }
+
+.model-scope {
+  margin: 15px 0 0;
+  padding: 12px 14px;
+  color: #d6dedc;
+  background: rgba(255,255,255,.055);
+  border-left: 2px solid var(--orange);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.model-scope strong { color: #fff8ec; }
 
 .simulator-card {
   min-height: 600px;
@@ -278,7 +310,7 @@ input:focus-visible {
 
 .live-badge,
 .surface-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -305,17 +337,17 @@ input:focus-visible {
 
 .visual-footer { align-items: flex-end; border-top: 1px solid rgba(23,55,63,.11); }
 
-.legend { display: flex; gap: 20px; color: var(--ink-soft); font-size: 10px; font-weight: 650; }
+.legend { display: flex; gap: 20px; color: var(--ink-soft); font-size: 11px; font-weight: 650; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 .legend i { width: 23px; height: 0; border-top: 2px solid var(--blue); }
 .legend .legend-leg { border-top-style: dashed; }
 .legend .legend-route { border-color: var(--orange); border-top-width: 3px; }
 
 .visual-footer p {
-  max-width: 270px;
+  max-width: 360px;
   margin: 0;
-  color: #75837f;
-  font-size: 9px;
+  color: var(--ink-soft);
+  font-size: 11px;
   line-height: 1.45;
   text-align: right;
 }
@@ -368,7 +400,7 @@ input:focus-visible {
   margin-top: 4px;
   opacity: .65;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 500;
 }
 
@@ -427,8 +459,8 @@ input[type='range']::-moz-range-thumb {
   left: 0;
   display: flex;
   justify-content: space-between;
-  color: #7a8884;
-  font-size: 8px;
+  color: var(--ink-soft);
+  font-size: 10px;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -459,7 +491,7 @@ input[type='range']::-moz-range-thumb {
   display: block;
   margin-top: 8px;
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -483,7 +515,7 @@ input[type='range']::-moz-range-thumb {
 .metric-grid small {
   display: block;
   color: #687975;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -500,7 +532,7 @@ input[type='range']::-moz-range-thumb {
 .metric-grid .metric-primary strong { color: var(--orange); }
 
 .metric-grid small {
-  font-size: 7.5px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: .02em;
   text-transform: none;
@@ -560,8 +592,8 @@ input[type='range']::-moz-range-thumb {
 .chart-kicker,
 .chart-reading-kicker {
   margin: 0 0 9px;
-  color: var(--orange);
-  font-size: 9px;
+  color: #9b3f20;
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -582,7 +614,7 @@ input[type='range']::-moz-range-thumb {
   justify-content: flex-end;
   gap: 11px 20px;
   color: var(--ink-soft);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: .02em;
 }
@@ -636,8 +668,9 @@ input[type='range']::-moz-range-thumb {
 }
 
 .chart-canvas-wrap:focus-within {
-  outline: 3px solid rgba(212,95,51,.4);
-  outline-offset: 3px;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #9b3f20;
 }
 
 .curvature-chart-canvas {
@@ -661,8 +694,8 @@ input[type='range']::-moz-range-thumb {
 
 .chart-figure figcaption {
   margin: 14px 4px 0;
-  color: #8e9a96;
-  font-size: 9px;
+  color: var(--ink-soft);
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -716,8 +749,8 @@ input[type='range']::-moz-range-thumb {
 }
 
 .chart-reading dt {
-  color: #687975;
-  font-size: 8px;
+  color: var(--ink-soft);
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -730,7 +763,7 @@ input[type='range']::-moz-range-thumb {
   font-weight: 600;
 }
 
-.chart-difference-row dd { color: var(--orange); }
+.chart-difference-row dd { color: #9b3f20; }
 
 .chart-percent-gap {
   margin-top: 20px;
@@ -743,7 +776,7 @@ input[type='range']::-moz-range-thumb {
   display: block;
   margin-bottom: 6px;
   color: #b9c6c3;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: .09em;
   text-transform: uppercase;
@@ -757,8 +790,8 @@ input[type='range']::-moz-range-thumb {
 
 .chart-reading-note {
   margin: 18px 0 0;
-  color: #7a8884;
-  font-size: 9px;
+  color: var(--ink-soft);
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -776,7 +809,8 @@ input[type='range']::-moz-range-thumb {
 .experiment-caption span { color: var(--orange); font-family: var(--sans); }
 
 .why-section,
-.math-section {
+.math-section,
+.methods-section {
   width: min(1320px,calc(100% - 120px));
   margin: 0 auto;
   padding: 130px 0 110px;
@@ -878,8 +912,8 @@ input[type='range']::-moz-range-thumb {
 
 .card-kicker {
   margin: 0 0 8px;
-  color: var(--orange);
-  font-size: 9px;
+  color: #9b3f20;
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -924,13 +958,65 @@ input[type='range']::-moz-range-thumb {
   display: block;
   margin-bottom: 10px;
   color: #aebfba;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: .12em;
   text-transform: uppercase;
 }
 
 .formula-stack code { color: #fff8ec; font-family: var(--mono); font-size: clamp(12px,1.25vw,17px); }
+
+.methods-section {
+  align-items: start;
+  padding-top: 115px;
+  padding-bottom: 120px;
+}
+
+.methods-section h2 {
+  max-width: 620px;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(42px,4.8vw,68px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.methods-copy {
+  max-width: 720px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.methods-copy > p:first-child { margin-top: 0; }
+
+.reference-list {
+  margin: 30px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  counter-reset: references;
+  list-style: none;
+}
+
+.reference-list li {
+  position: relative;
+  padding: 16px 0 16px 38px;
+  border-bottom: 1px solid var(--line);
+  counter-increment: references;
+}
+
+.reference-list li::before {
+  position: absolute;
+  top: 17px;
+  left: 0;
+  color: #9b3f20;
+  font-family: var(--mono);
+  font-size: 11px;
+  content: counter(references,decimal-leading-zero);
+}
+
+.reference-list a { color: var(--ink); text-underline-offset: 4px; }
 
 footer {
   min-height: 150px;
@@ -943,7 +1029,9 @@ footer {
   color: #f8f4eb;
 }
 
-footer p { color: #aebbb8; font-family: var(--display); font-size: 13px; text-align: center; }
+footer p { max-width: 520px; color: #c6d0cd; font-family: var(--display); font-size: 13px; line-height: 1.5; text-align: center; }
+footer p a { color: #fff8ec; text-underline-offset: 4px; }
+footer p small { display: block; margin-top: 4px; color: #aebbb8; font-family: var(--sans); font-size: 10px; }
 
 footer > a:last-child {
   justify-self: end;
@@ -960,7 +1048,7 @@ footer > a:last-child {
 @media (max-width: 1100px) {
   .hero { width: min(100% - 72px,980px); grid-template-columns: 1fr 220px; gap: 40px; }
   .simulator-card { grid-template-columns: minmax(0,1.15fr) minmax(340px,.85fr); }
-  .why-section, .math-section { gap: 70px; }
+  .why-section, .math-section, .methods-section { gap: 70px; }
 }
 
 @media (max-width: 860px) {
@@ -970,7 +1058,7 @@ footer > a:last-child {
   .hero h1 { font-size: clamp(50px,11.5vw,78px); }
   .definition-card { max-width: 420px; }
   .definition-index { margin-bottom: 18px; }
-  .experiment-heading, .why-section, .math-section { grid-template-columns: 1fr; }
+  .experiment-heading, .why-section, .math-section, .methods-section { grid-template-columns: 1fr; }
   .simulator-card { grid-template-columns: 1fr; }
   .visual-panel { border-right: 0; border-bottom: 1px solid var(--line); }
   .surface-canvas { min-height: 460px; }
@@ -983,7 +1071,7 @@ footer > a:last-child {
   .chart-reading dl > div { display: block; padding: 14px 12px; border-right: 1px solid var(--line); }
   .chart-reading dl > div:last-child { border-right: 0; }
   .chart-reading dd { margin-top: 7px; }
-  .why-section, .math-section { width: calc(100% - 72px); gap: 50px; padding: 100px 0; }
+  .why-section, .math-section, .methods-section { width: calc(100% - 72px); gap: 50px; padding: 100px 0; }
   .math-section { width: 100%; padding-right: 36px; padding-left: 36px; }
   .curvature-cards { width: calc(100% - 48px); grid-template-columns: 1fr; }
   .curvature-cards article { min-height: 360px; }
@@ -1001,7 +1089,7 @@ footer > a:last-child {
   .hero-intro { margin-top: 28px; font-size: 18px; }
   .experiment-shell { padding: 58px 14px; }
   .experiment-heading { gap: 24px; padding: 0 6px; }
-  .experiment-heading h2, .why-lead h2, .math-section h2 { font-size: 44px; }
+  .experiment-heading h2, .why-lead h2, .math-section h2, .methods-section h2 { font-size: 44px; }
   .simulator-card { min-height: 0; }
   .visual-toolbar, .visual-footer { padding: 16px; }
   .visual-toolbar { align-items: flex-start; }
@@ -1024,7 +1112,7 @@ footer > a:last-child {
   .chart-reading dl > div { display: flex; padding: 12px 0; border-right: 0; }
   .chart-reading dd { margin-top: 0; }
   .experiment-caption { margin: 20px 8px 0; }
-  .why-section, .math-section { width: calc(100% - 36px); padding: 80px 0; }
+  .why-section, .math-section, .methods-section { width: calc(100% - 36px); padding: 80px 0; }
   .math-section { width: 100%; padding-right: 18px; padding-left: 18px; }
   .why-lead > p:last-child, .math-section > div:first-child > p:last-child { font-size: 18px; }
   .curvature-cards { width: calc(100% - 28px); margin-bottom: 80px; }

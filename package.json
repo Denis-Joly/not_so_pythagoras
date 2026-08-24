@@ -1,7 +1,18 @@
 {
   "name": "not-so-pythagoras",
   "version": "0.1.0",
+  "description": "An interactive constant-curvature geometry lab comparing geodesic distances with the Euclidean Pythagorean prediction.",
   "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "Denis Joly",
+    "url": "https://github.com/Denis-Joly"
+  },
+  "homepage": "https://denis-joly.github.io/not_so_pythagoras/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Denis-Joly/not_so_pythagoras.git"
+  },
   "engines": {
     "node": ">=22.13.0"
   },
@@ -10,31 +21,29 @@
     "build": "vinext build",
     "build:pages": "next build",
     "start": "vinext start",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next"
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts"
   },
   "dependencies": {
-    "next": "16.2.6",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "next": "16.3.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
-    "@cloudflare/workers-types": "4.20260515.1",
+    "@cloudflare/vite-plugin": "1.53.1",
+    "@cloudflare/workers-types": "5.20260823.1",
     "@openai/sites-vite-plugin": "^0.1.0 || ^0.2.0",
-    "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "@vitejs/plugin-rsc": "0.5.34",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.2.6",
-    "react-server-dom-webpack": "19.2.6",
-    "tailwindcss": "4.2.1",
+    "eslint-config-next": "16.3.2",
+    "react-server-dom-webpack": "19.2.8",
     "typescript": "5.9.3",
-    "vinext": "1.0.0-beta.3",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
+    "vinext": "1.0.0-beta.8",
+    "vite": "8.2.2"
   },
   "type": "module"
 }

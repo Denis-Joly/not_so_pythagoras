@@ -1,92 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  angleSum,
+  clamp,
+  CURVATURE_LIMIT,
+  curvedHypotenuse,
+  FLAT_EPSILON,
+} from '../lib/geometry';
 
 type Point3 = [number, number, number];
 type Point2 = [number, number];
-
-const CURVATURE_LIMIT = 0.65;
-const FLAT_EPSILON = 0.005;
-
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, value));
-}
-
-function curvedHypotenuse(a: number, b: number, curvature: number) {
-  const flatSquared = a * a + b * b;
-
-  if (Math.abs(curvature) * flatSquared < 1e-5) {
-    const a2b2 = (a * b) ** 2;
-    const curvedSquared =
-      flatSquared -
-      (curvature * a2b2) / 3 -
-      (curvature * curvature * a2b2 * flatSquared) / 45;
-    return Math.sqrt(Math.max(0, curvedSquared));
-  }
-
-  if (curvature > 0) {
-    const rootK = Math.sqrt(curvature);
-    const halfA = Math.sin(0.5 * a * rootK) ** 2;
-    const halfB = Math.sin(0.5 * b * rootK) ** 2;
-    const halfC = clamp(halfA + halfB - 2 * halfA * halfB, 0, 1);
-    return (2 * Math.asin(Math.sqrt(halfC))) / rootK;
-  }
-
-  const rootK = Math.sqrt(-curvature);
-  const halfA = Math.sinh(0.5 * a * rootK) ** 2;
-  const halfB = Math.sinh(0.5 * b * rootK) ** 2;
-  return (
-    (2 * Math.asinh(Math.sqrt(halfA + halfB + 2 * halfA * halfB))) /
-    rootK
-  );
-}
-
-function angleSum(a: number, b: number, c: number, curvature: number) {
-  if (Math.abs(curvature) < 1e-4) return 180;
-
-  const q = Math.sqrt(Math.abs(curvature));
-  const aq = a * q;
-  const bq = b * q;
-  const cq = c * q;
-
-  if (curvature > 0) {
-    const angleOppositeA = Math.acos(
-      clamp(
-        (Math.cos(aq) - Math.cos(bq) * Math.cos(cq)) /
-          (Math.sin(bq) * Math.sin(cq)),
-        -1,
-        1,
-      ),
-    );
-    const angleOppositeB = Math.acos(
-      clamp(
-        (Math.cos(bq) - Math.cos(aq) * Math.cos(cq)) /
-          (Math.sin(aq) * Math.sin(cq)),
-        -1,
-        1,
-      ),
-    );
-    return ((angleOppositeA + angleOppositeB + Math.PI / 2) * 180) / Math.PI;
-  }
-
-  const angleOppositeA = Math.acos(
-    clamp(
-      (Math.cosh(bq) * Math.cosh(cq) - Math.cosh(aq)) /
-        (Math.sinh(bq) * Math.sinh(cq)),
-      -1,
-      1,
-    ),
-  );
-  const angleOppositeB = Math.acos(
-    clamp(
-      (Math.cosh(aq) * Math.cosh(cq) - Math.cosh(bq)) /
-        (Math.sinh(aq) * Math.sinh(cq)),
-      -1,
-      1,
-    ),
-  );
-  return ((angleOppositeA + angleOppositeB + Math.PI / 2) * 180) / Math.PI;
-}
 
 function surfacePoint(x: number, y: number, curvature: number): Point3 {
   if (curvature > FLAT_EPSILON) {
@@ -695,11 +619,11 @@ function CurvatureChart({
     >
       <header className="chart-header">
         <div>
-          <p className="chart-kicker">Shortest path as a function of K</p>
-          <h3 id="curvature-chart-title">Watch the flat prediction miss.</h3>
+          <p className="chart-kicker">Shortest paths across constant-curvature geometries</p>
+          <h3 id="curvature-chart-title">See where the Euclidean prediction differs.</h3>
         </div>
         <div className="chart-legend" aria-label="Chart legend">
-          <span><i className="chart-legend-curve" /> true geodesic c(K)</span>
+          <span><i className="chart-legend-curve" /> minimizing geodesic c(K)</span>
           <span><i className="chart-legend-flat" /> Pythagorean prediction</span>
           <span><i className="chart-legend-gap" /> signed gap c(K) − flat</span>
         </div>
@@ -717,15 +641,16 @@ function CurvatureChart({
               step="0.01"
               value={curvature}
               aria-label="Explore the shortest-path chart by Gaussian curvature"
+              aria-valuetext={`${curvature.toFixed(2)} inverse surface units squared`}
               onChange={(event) =>
                 onCurvatureChange(Number(event.target.value))
               }
             />
           </div>
           <figcaption>
-            Drag across the graph—or use the curvature control above—to move
-            through K. The perpendicular geodesic legs a and b stay fixed;
-            adjusting either one redraws the entire curve.
+            Drag across the graph—or use the curvature control above—to compare
+            constant-K geometries. The intrinsic leg lengths a and b remain
+            fixed; adjusting either leg redraws the full curve.
           </figcaption>
         </figure>
 
@@ -754,8 +679,8 @@ function CurvatureChart({
             <strong>{formatSigned(differencePercent)}</strong>
           </div>
           <p className="chart-reading-note">
-            c is the shortest path constrained to the surface—not a chord through
-            the surrounding 3D space.
+            c is intrinsic distance within the geometry—not a chord through a
+            surrounding 3D space.
           </p>
         </aside>
       </div>
@@ -805,10 +730,10 @@ export default function Home() {
         : 'flat';
   const verdict =
     mode === 'sphere'
-      ? 'The surface shortcut is shorter.'
+      ? 'c is shorter than the Euclidean prediction.'
       : mode === 'hyperbolic'
-        ? 'The surface shortcut is longer.'
-        : 'Pythagoras is exact here.';
+        ? 'c is longer than the Euclidean prediction.'
+        : 'Pythagoras is exact in the Euclidean plane.';
   const comparison =
     mode === 'sphere'
       ? 'c² < a² + b²'
@@ -817,7 +742,7 @@ export default function Home() {
         : 'c² = a² + b²';
 
   const updateCurvature = (next: number) => {
-    setCurvature(Math.abs(next) < 0.025 ? 0 : next);
+    setCurvature(Math.abs(next) < FLAT_EPSILON ? 0 : next);
   };
 
   const sliderPosition =
@@ -825,6 +750,9 @@ export default function Home() {
 
   return (
     <main>
+      <a className="skip-link" href="#experiment">
+        Skip to experiment
+      </a>
       <header className="site-header">
         <a className="brand" href="#top" aria-label="Not So Pythagoras, home">
           <span className="brand-mark" aria-hidden="true">
@@ -835,6 +763,7 @@ export default function Home() {
         <nav aria-label="Main navigation">
           <a href="#experiment">Experiment</a>
           <a href="#why">Why it happens</a>
+          <a href="#methods">Methods &amp; sources</a>
           <a className="nav-cta" href="#the-math">
             Show the math <span aria-hidden="true">↘</span>
           </a>
@@ -853,30 +782,39 @@ export default function Home() {
             does not equal <em>c².</em>
           </h1>
           <p className="hero-intro">
-            Pythagoras assumes flat space. Bend the geometry, measure along its
-            surface, and the shortest route follows a different rule.
+            The familiar formula is Euclidean. Change the intrinsic geometry,
+            measure along it, and a right triangle follows a different cosine law.
           </p>
         </div>
         <aside className="definition-card" aria-label="Key definition">
           <span className="definition-index">01</span>
           <p>
             <strong>Geodesic</strong>
-            The shortest route between two points that stays on the surface.
+            A locally straight path in a curved geometry. In this lab, every
+            displayed edge is the unique shortest geodesic segment between its
+            endpoints.
           </p>
         </aside>
       </section>
 
-      <section className="experiment-shell" id="experiment" aria-labelledby="experiment-title">
+      <section className="experiment-shell" id="experiment" aria-labelledby="experiment-title" tabIndex={-1}>
         <div className="experiment-heading">
           <div>
             <p className="section-kicker">The live experiment</p>
             <h2 id="experiment-title">Bend the metric.</h2>
           </div>
-          <p>
-            Keep the corner at 90°. Change Gaussian curvature <i>K</i>, then
-            watch the true surface route <i>c</i> move away from the flat-space
-            prediction.
-          </p>
+          <div className="experiment-context">
+            <p>
+              Keep the included angle at 90°. Change the constant Gaussian
+              curvature <i>K</i>, then watch the minimizing surface route <i>c</i>
+              move away from the Euclidean prediction.
+            </p>
+            <p className="model-scope">
+              <strong>Model scope.</strong> Each setting is a simply connected 2D
+              geometry with the same <i>K</i> everywhere. A surface whose curvature
+              varies from point to point cannot be described by one value of <i>K</i>.
+            </p>
+          </div>
         </div>
 
         <div className={`simulator-card mode-${mode}`}>
@@ -889,7 +827,7 @@ export default function Home() {
                 {mode === 'sphere'
                   ? 'Spherical surface'
                   : mode === 'hyperbolic'
-                    ? 'Hyperbolic metric · saddle sketch'
+                    ? 'Hyperbolic metric · schematic saddle'
                     : 'Euclidean plane'}
               </span>
             </div>
@@ -906,8 +844,8 @@ export default function Home() {
               </div>
               <p>
                 {mode === 'hyperbolic'
-                  ? 'The saddle is a visual cue; the lengths use the exact constant-curvature metric.'
-                  : 'All three lengths are measured along the surface.'}
+                  ? 'The saddle is a visual cue, not an isometric embedding. The path and lengths use the exact constant-curvature hyperbolic metric.'
+                  : 'All three lengths are intrinsic distances measured within the displayed geometry.'}
               </p>
             </div>
           </div>
@@ -922,6 +860,7 @@ export default function Home() {
               <button
                 type="button"
                 className={mode === 'hyperbolic' ? 'active' : ''}
+                aria-pressed={mode === 'hyperbolic'}
                 onClick={() => setCurvature(-0.5)}
               >
                 Saddle <small>K &lt; 0</small>
@@ -929,6 +868,7 @@ export default function Home() {
               <button
                 type="button"
                 className={mode === 'flat' ? 'active' : ''}
+                aria-pressed={mode === 'flat'}
                 onClick={() => setCurvature(0)}
               >
                 Flat <small>K = 0</small>
@@ -936,6 +876,7 @@ export default function Home() {
               <button
                 type="button"
                 className={mode === 'sphere' ? 'active' : ''}
+                aria-pressed={mode === 'sphere'}
                 onClick={() => setCurvature(0.5)}
               >
                 Sphere <small>K &gt; 0</small>
@@ -951,6 +892,7 @@ export default function Home() {
                 max={CURVATURE_LIMIT}
                 step="0.01"
                 value={curvature}
+                aria-valuetext={`${curvature.toFixed(2)} inverse surface units squared`}
                 onChange={(event) => updateCurvature(Number(event.target.value))}
                 style={{ '--range-progress': `${sliderPosition}%` } as React.CSSProperties}
               />
@@ -962,7 +904,7 @@ export default function Home() {
               </span>
             </label>
 
-            <div className="verdict" aria-live="polite" aria-atomic="true">
+            <div className="verdict">
               <p>{verdict}</p>
               <strong>{comparison}</strong>
               <span>
@@ -979,7 +921,7 @@ export default function Home() {
               <div>
                 <span>Flat prediction</span>
                 <strong>{measurements.flatC.toFixed(3)}</strong>
-                <small>{formatSigned(measurements.distanceDifference)} error</small>
+                <small>{formatSigned(measurements.distanceDifference)} signed difference from flat</small>
               </div>
               <div>
                 <span>Walking both legs</span>
@@ -1035,8 +977,9 @@ export default function Home() {
         />
         <p className="experiment-caption">
           <span aria-hidden="true">↳</span>
-          There is no sudden breaking point. Any nonzero curvature changes a
-          finite triangle; tiny triangles simply make the difference hard to see.
+          In this constant-curvature family, every nonzero K changes a finite
+          right triangle. When |K| or the triangle is small, the difference is
+          simply hard to see.
         </p>
       </section>
 
@@ -1067,7 +1010,7 @@ export default function Home() {
           <p className="card-kicker">Negative curvature</p>
           <h3>Saddle</h3>
           <strong>c² &gt; a² + b²</strong>
-          <p>Geodesics spread apart. The angle sum falls below 180°.</p>
+          <p>Neighboring geodesics tend to separate. For this right triangle, the angle sum is below 180°.</p>
         </article>
         <article className="flat-card">
           <span className="card-number">02</span>
@@ -1075,7 +1018,7 @@ export default function Home() {
           <p className="card-kicker">Zero curvature</p>
           <h3>Plane</h3>
           <strong>c² = a² + b²</strong>
-          <p>The familiar theorem is exact. The angle sum is 180°.</p>
+          <p>Euclidean geometry gives the familiar theorem exactly, and the angle sum is 180°.</p>
         </article>
         <article>
           <span className="card-number">03</span>
@@ -1083,7 +1026,7 @@ export default function Home() {
           <p className="card-kicker">Positive curvature</p>
           <h3>Sphere</h3>
           <strong>c² &lt; a² + b²</strong>
-          <p>Geodesics converge. The angle sum rises above 180°.</p>
+          <p>Neighboring geodesics tend to converge. For this right triangle, the angle sum is above 180°.</p>
         </article>
       </section>
 
@@ -1092,8 +1035,11 @@ export default function Home() {
           <p className="section-kicker">Under the surface</p>
           <h2 id="math-title">One right angle. Three rules.</h2>
           <p>
-            Here <i>R = 1 / √|K|</i> is the curvature radius. As <i>K</i> approaches
-            zero, both curved formulas smoothly become the Euclidean theorem.
+            Throughout this lab, <i>K</i> is constant and <i>R = 1 / √|K|</i> is
+            the curvature radius. These are the spherical and hyperbolic cosine
+            laws with a 90° included angle. The control range keeps the spherical
+            edges within the unique minimizing regime. As <i>K → 0</i>, both
+            formulas smoothly approach the Euclidean theorem.
           </p>
         </div>
         <div className="formula-stack">
@@ -1112,12 +1058,68 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="methods-section" id="methods" aria-labelledby="methods-title">
+        <div className="methods-heading">
+          <p className="section-kicker">Model assumptions &amp; sources</p>
+          <h2 id="methods-title">What this lab claims—and what it does not.</h2>
+        </div>
+        <div className="methods-copy">
+          <p>
+            This lab compares right geodesic triangles in the three simply
+            connected, two-dimensional model geometries of constant Gaussian
+            curvature: the sphere, Euclidean plane, and hyperbolic plane. On a
+            surface with spatially varying curvature, the distance <i>c</i> is not
+            determined by one scalar <i>K</i>.
+          </p>
+          <p>
+            All reported lengths are intrinsic. A geodesic is locally straight
+            but need not always be globally shortest; within the current parameter
+            range, every displayed edge is the unique minimizing segment. The
+            negative-curvature saddle is schematic: its route and distances are
+            calculated in the exact hyperbolic metric and then placed on the
+            illustrative surface.
+          </p>
+          <p>
+            Distances use the spherical and hyperbolic laws of cosines specialized
+            to a right angle. A second-order expansion provides a numerically stable
+            Euclidean limit near <i>K = 0</i>, and the angle sum is recovered from
+            the corresponding cosine law.
+          </p>
+          <ol className="reference-list">
+            <li>
+              <a href="https://link.springer.com/book/10.1007/978-3-030-31597-9" target="_blank" rel="noreferrer">
+                John G. Ratcliffe, <cite>Foundations of Hyperbolic Manifolds</cite>
+              </a>
+            </li>
+            <li>
+              <a href="https://link.springer.com/book/10.1007/b98852" target="_blank" rel="noreferrer">
+                John M. Lee, <cite>Riemannian Manifolds: An Introduction to Curvature</cite>
+              </a>
+            </li>
+            <li>
+              <a href="https://store.doverpublications.com/products/9780486806990" target="_blank" rel="noreferrer">
+                Manfredo P. do Carmo, <cite>Differential Geometry of Curves and Surfaces</cite>
+              </a>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <footer>
         <a className="brand footer-brand" href="#top">
           <span className="brand-mark" aria-hidden="true"><span /></span>
           <span>Not So Pythagoras</span>
         </a>
-        <p>An open, interactive geometry experiment.</p>
+        <p>
+          An interactive constant-curvature geometry experiment by{' '}
+          <a href="https://github.com/Denis-Joly" target="_blank" rel="noreferrer">Denis Joly</a>.
+          <small>
+            Source available under the{' '}
+            <a href="https://github.com/Denis-Joly/not_so_pythagoras/blob/main/LICENSE" target="_blank" rel="noreferrer">
+              MIT License
+            </a>.
+          </small>
+        </p>
         <a
           href="https://github.com/denis-joly/not_so_pythagoras"
           target="_blank"
